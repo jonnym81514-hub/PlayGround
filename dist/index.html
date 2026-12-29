@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b0c" />
+  <meta name="description" content="DEADSTEEL: TITAN PROTOCOL — salvage, assemble weapons bolt by bolt, evolve your combat frame and hold the quarantine yard against the dead." />
+  <title>DEADSTEEL // TITAN PROTOCOL</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0e10'/%3E%3Cpath d='M14 18h36v12H24v8h22v8H14v-8h20v-8H14z' fill='%23ff7a1f'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-BgcLBkxn.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BjYHEH-9.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="DEADSTEEL game viewport"></canvas>
+    <div id="fx-vignette"></div>
+    <div id="fx-grain"></div>
+    <div id="fx-damage"></div>
+    <div id="fx-scan"></div>
+    <div id="fx-evolve-flash"></div>
+
+    <!-- BOOT / LOADING -->
+    <div id="loader">
+      <div class="loader-inner">
+        <div class="loader-brand">DEAD<span>STEEL</span></div>
+        <div class="loader-sub">TITAN PROTOCOL // FRAME OS 4.7</div>
+        <div class="loader-bar"><i></i></div>
+        <div class="loader-status" id="loader-status">CALIBRATING REACTOR CORE…</div>
+      </div>
+    </div>
+
+    <!-- TITLE SCREEN -->
+    <section id="title-screen" class="screen hidden" aria-label="Main menu">
+      <div class="title-shade"></div>
+      <header class="title-topbar">
+        <div class="brand-mark"><span class="brand-hex">H</span> HELIX INDUSTRIES <em>// SALVAGE DIVISION</em></div>
+        <div class="quarantine-tag"><i></i> SECTOR 09 · QUARANTINE ACTIVE</div>
+      </header>
+
+      <div class="title-content">
+        <div class="title-kicker"><span class="kicker-line"></span> POST-COLLAPSE DEFENSE INITIATIVE <b>UNIT 09</b></div>
+        <h1 class="title-logo" aria-label="DEADSTEEL"><span class="logo-dead">DEAD</span><span class="logo-steel">STEEL</span></h1>
+        <div class="title-subrow">
+          <span class="sub-rule"></span>
+          <span class="title-sub">TITAN <b>PROTOCOL</b></span>
+          <span class="title-ver">OS 4.7</span>
+        </div>
+        <p class="title-copy">The city is gone. The dead own the streets.<br />You are the only thing left with a wrench — and a reason to fight.</p>
+
+        <div class="title-actions">
+          <button id="btn-start" type="button" class="btn btn-primary btn-xl"><span class="play-tri">▶</span> START</button>
+          <button id="btn-manual-title" type="button" class="btn btn-ghost btn-lg">FIELD MANUAL</button>
+        </div>
+
+        <div class="title-feats">
+          <div class="feat"><span>01</span><div><b>SCAVENGE</b><small>Strip scrap from the horde</small></div></div>
+          <div class="feat"><span>02</span><div><b>ASSEMBLE</b><small>Forge weapons bolt by bolt</small></div></div>
+          <div class="feat"><span>03</span><div><b>EVOLVE</b><small>Rebuild your frame. Hold the line.</small></div></div>
+        </div>
+      </div>
+
+      <div class="hero-tag">
+        <div class="hero-tag-line"></div>
+        <div class="hero-tag-copy"><span>UNIT 09 // SCRAPPER-CLASS</span><b><i></i> REACTOR ONLINE</b></div>
+      </div>
+
+      <footer class="title-footer">
+        <div class="title-controls"><kbd>WASD</kbd> MOVE <kbd>MOUSE</kbd> AIM / FIRE <kbd>SHIFT</kbd> DASH <kbd>B</kbd> WORKBENCH <kbd>E</kbd> EVOLVE</div>
+        <div class="title-record" id="title-record">NO PRIOR RUNS LOGGED</div>
+      </footer>
+    </section>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-left panel-cut">
+          <div class="frame-portrait">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path class="fp-bg" d="M10 4h44l8 10v36l-8 10H10L2 50V14z"/>
+              <path class="fp-shell" d="M17 20l8-7h14l8 7 4 12-6 4-2 13-10 7-10-7-2-13-6-4z"/>
+              <path class="fp-visor" d="M21 29h22l-2 6H23z"/>
+              <path class="fp-core" d="M32 40l5 6-5 6-5-6z"/>
+              <path class="fp-accent" d="M13 22l7-9h8l-6 9zM51 22l-7-9h-8l6 9z"/>
+            </svg>
+            <span class="portrait-ring"></span>
+          </div>
+          <div class="frame-info">
+            <div class="eyebrow">FRAME <span id="hud-mk">MK-I</span> <span class="tag-dot"></span> <span id="hud-status">ONLINE</span></div>
+            <div class="frame-name" id="hud-frame-name">SCRAPPER</div>
+            <div class="hp-row">
+              <div class="bar hp-bar"><i id="hp-fill"></i><span class="bar-ticks"></span></div>
+              <div class="hp-num"><b id="hp-text">100</b><span>/ 100</span></div>
+            </div>
+            <div class="dash-row"><span class="mini-label">DASH</span><div class="bar dash-bar"><i id="dash-fill"></i></div><span class="mini-label" id="dash-state">READY</span></div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="wave-chip">
+            <span class="wave-word">WAVE</span>
+            <b id="wave-num">01</b>
+            <span class="wave-total">/ 10</span>
+          </div>
+          <div class="threat-line"><i></i><span id="threat-text">HOSTILES 00</span><em>·</em><span id="phase-text">STANDBY</span></div>
+          <div id="boss-bar" class="boss-bar hidden">
+            <div class="boss-head"><span id="boss-name">ABOMINATION</span><b id="boss-hp-text">100%</b></div>
+            <div class="boss-track"><i id="boss-fill"></i></div>
+          </div>
+          <div id="intermission" class="intermission hidden">NEXT WAVE IN <b id="intermission-num">5</b></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="scrap-box panel-cut">
+            <div class="scrap-main">
+              <svg class="scrap-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6 5 8-1 2 8 6 5-4 8 2 8-8 3-5 7-8-3-8 3-4-7-8-3 1-8-5-7 7-5 2-8 8 1z"/><circle cx="24" cy="23" r="8"/><path d="M24 17v12M18 23h12"/></svg>
+              <div class="scrap-count-wrap"><span class="eyebrow">SCRAP RESERVE</span><b id="scrap-count">0</b></div>
+              <div class="scrap-gain" id="scrap-gain">+0</div>
+            </div>
+            <div class="evo-box">
+              <div class="evo-top"><span id="evo-label">EVOLVE → REAVER</span><b id="evo-cost">0 / 30</b></div>
+              <div class="bar evo-bar"><i id="evo-fill"></i></div>
+              <button id="btn-evolve" type="button" class="btn btn-evolve" disabled><span class="evo-ico">⬆</span><span id="btn-evolve-text">EVOLVE</span><kbd>E</kbd></button>
+            </div>
+          </div>
+          <div class="sys-btns">
+            <button id="btn-bench-quick" type="button" class="sys-btn" title="Field Armory (B)"><span class="sys-ico">⚙</span><span>ARMORY</span></button>
+            <button id="btn-manual-hud" type="button" class="sys-btn" title="Field Manual"><span class="sys-ico">?</span><span>MANUAL</span></button>
+            <button id="btn-sound-hud" type="button" class="sys-btn" title="Toggle sound (M)"><span class="sys-ico" id="sound-ico">♪</span><span id="sound-label">SOUND</span></button>
+            <button id="btn-pause" type="button" class="sys-btn" title="Pause (P)"><span class="sys-ico">Ⅱ</span><span>PAUSE</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="weapon-card panel-cut">
+          <div class="weapon-icon" id="hud-weapon-icon"></div>
+          <div class="weapon-meta">
+            <div class="eyebrow" id="hud-weapon-class">ASSAULT CARBINE</div>
+            <div class="weapon-name" id="hud-weapon-name">RIVET CARBINE</div>
+            <div class="weapon-slots" id="weapon-slots"></div>
+          </div>
+          <div class="ammo-wrap">
+            <div class="ammo-line"><b id="ammo-count">30</b><span>/ <i id="ammo-max">30</i></span></div>
+            <div class="ammo-state" id="ammo-state">READY</div>
+            <div class="bar reload-bar"><i id="reload-fill"></i></div>
+          </div>
+        </div>
+
+        <div class="hint-bar">
+          <span><kbd>WASD</kbd> MOVE</span><span><kbd>LMB</kbd> FIRE</span><span><kbd>SHIFT</kbd> DASH</span><span><kbd>R</kbd> RELOAD</span><span><kbd>B</kbd> ARMORY</span><span><kbd>E</kbd> EVOLVE</span>
+        </div>
+
+        <div class="action-btns">
+          <button id="btn-dash" type="button" class="btn btn-dark sm">DASH <kbd>SHIFT</kbd></button>
+          <button id="btn-reload" type="button" class="btn btn-dark sm">RELOAD <kbd>R</kbd></button>
+          <button id="btn-bench" type="button" class="btn btn-orange sm">WORKBENCH <kbd>B</kbd></button>
+        </div>
+      </div>
+
+      <div id="wave-banner" class="wave-banner">
+        <div class="wb-rule"></div>
+        <div class="wb-kicker" id="wb-kicker">INCOMING</div>
+        <div class="wb-title" id="wb-title">WAVE 01</div>
+        <div class="wb-sub" id="wb-sub">THE DEAD ARE AT THE GATE</div>
+        <div class="wb-rule"></div>
+      </div>
+
+      <div id="toast" class="toast"></div>
+      <div id="pickup-feed" class="pickup-feed"></div>
+    </div>
+
+    <div id="crosshair" class="hidden" aria-hidden="true">
+      <span class="ch-ring"></span><span class="ch-dot"></span>
+      <i class="ch-t ch-n"></i><i class="ch-t ch-e"></i><i class="ch-t ch-s"></i><i class="ch-t ch-w"></i>
+    </div>
+
+    <div id="evolve-cine" class="evolve-cine" aria-hidden="true">
+      <div class="ec-frame"></div>
+      <div class="ec-kicker">FRAME EVOLUTION // CHASSIS REBUILD</div>
+      <div class="ec-title" id="ec-title">MK-II REAVER</div>
+      <div class="ec-sub" id="ec-sub">PLATING ONLINE · REACTOR OVERCHARGED</div>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch-controls">
+      <div id="stick-move" class="stick" aria-label="Move joystick">
+        <div class="stick-ring"></div><div class="stick-arrows">⌃</div><div class="stick-label">MOVE</div><div id="knob-move" class="knob"></div>
+      </div>
+      <div id="stick-aim" class="stick stick-aim" aria-label="Aim and fire joystick">
+        <div class="stick-ring"></div><div class="stick-reticle"></div><div class="stick-label">AIM / FIRE</div><div id="knob-aim" class="knob"></div>
+      </div>
+      <div class="touch-side-btns">
+        <button id="tbtn-armory" type="button" class="tbtn tbtn-armory"><span>⚙</span><small>ARMORY</small></button>
+        <button id="tbtn-evolve" type="button" class="tbtn tbtn-evo" disabled><span>⬆</span><small>EVOLVE</small></button>
+        <button id="tbtn-dash" type="button" class="tbtn"><span>≫</span><small>DASH</small></button>
+        <button id="tbtn-reload" type="button" class="tbtn"><span>↻</span><small>RELOAD</small></button>
+      </div>
+      <div id="touch-weapon" class="touch-weapon" role="button" aria-label="Cycle owned weapons">
+        <span id="tw-name">RIVET CARBINE</span>
+        <span class="tw-ammo"><b id="tw-ammo">30</b><i>/ <span id="tw-max">30</span></i></span>
+        <small id="tw-state">READY</small>
+      </div>
+    </div>
+
+    <!-- WORKBENCH / ARMORY -->
+    <section id="bench-overlay" class="overlay hidden" aria-label="Weapon assembly workbench">
+      <div class="bench-shell">
+        <header class="bench-head">
+          <div class="bench-heading">
+            <span class="eyebrow">FIELD ARMORY <i>//</i> MODULE 03</span>
+            <h2>WEAPON <span>ASSEMBLY</span></h2>
+          </div>
+          <div class="bench-head-center"><span class="live-dot"></span> ASSEMBLY BAY 04 · <span id="bench-head-status">AWAITING BLUEPRINT</span></div>
+          <div class="bench-head-right">
+            <div class="bench-scrap"><span class="eyebrow">SCRAP</span><b id="bench-scrap">0</b></div>
+            <button id="btn-bench-close" type="button" class="btn btn-dark sm">RETURN TO COMBAT <kbd>ESC</kbd></button>
+          </div>
+        </header>
+
+        <div class="bench-grid">
+          <aside class="bench-list">
+            <div class="panel-head"><span>BLUEPRINTS</span><span id="bench-owned" class="dim">1 / 5 OWNED</span></div>
+            <div id="weapon-list" class="weapon-list"></div>
+            <div class="bench-tip">
+              <span class="tip-ico">!</span>
+              <p>Every build is hands-on: fit each component, then torque every bolt. Progress is saved if you step away.</p>
+            </div>
+          </aside>
+
+          <main class="bench-stage">
+            <div class="stage-topline"><span id="bench-stage-code">RC-09 // RIVET CARBINE</span><span id="bench-stage-mode">BLUEPRINT PREVIEW</span></div>
+            <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+            <canvas id="bench-canvas" aria-label="Weapon 3D assembly preview"></canvas>
+            <div class="stage-drag-hint"><span>⟲</span> DRAG TO ROTATE · DOUBLE-TAP TO RESET</div>
+            <div id="bench-complete" class="complete-stamp hidden"><b>ASSEMBLY COMPLETE</b><span>+ ADDED TO ARMORY</span></div>
+            <div class="stage-foot">
+              <div class="stage-phase"><span class="eyebrow">CURRENT STAGE</span><b id="bench-phase-label">SELECT A BLUEPRINT</b></div>
+              <div id="part-progress" class="progress-dots"></div>
+            </div>
+          </main>
+
+          <aside class="bench-panel">
+            <div class="bp-summary" id="bp-summary"></div>
+            <div class="assembly-box">
+              <div class="panel-head"><span id="assembly-title">ASSEMBLY SEQUENCE</span><span id="assembly-step" class="dim">—</span></div>
+              <div id="assembly-steps" class="steps"></div>
+              <div id="bolt-panel" class="bolt-panel hidden">
+                <div class="panel-head"><span>TORQUE BOLTS</span><span id="bolt-count" class="accent">0 / 5</span></div>
+                <div id="bolt-grid" class="bolt-grid"></div>
+              </div>
+              <div class="assembly-note" id="assembly-note">Pick a blueprint from the rack to inspect it.</div>
+              <div class="assembly-actions">
+                <button id="btn-assembly-main" type="button" class="btn btn-primary btn-wide">SELECT A BLUEPRINT</button>
+                <button id="btn-equip" type="button" class="btn btn-orange btn-wide hidden">EQUIP WEAPON</button>
+              </div>
+              <div class="bench-keys"><span><kbd>SPACE</kbd> INSTALL / TORQUE NEXT</span><span><kbd>1-9</kbd> BOLTS</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIELD MANUAL MODAL -->
+    <div id="modal-manual" class="modal hidden" role="dialog" aria-modal="true" aria-label="Field manual">
+      <div class="modal-card manual-card">
+        <button class="modal-x" data-close="manual" type="button" aria-label="Close">✕</button>
+        <span class="eyebrow">SALVAGE DIVISION // OPERATOR HANDBOOK</span>
+        <h2 class="modal-title">FIELD <span>MANUAL</span></h2>
+        <p class="modal-lead">You are Unit 09 — a salvage-frame combat robot holding Quarantine Yard 04. Kill the dead, harvest their scrap, rebuild your chassis, and forge something meaner in the armory.</p>
+        <div class="manual-grid">
+          <div class="manual-col">
+            <h3><i>01</i> SURVIVE</h3>
+            <ul class="manual-list">
+              <li><kbd>W A S D</kbd><span>Move your frame. On touch, use the left stick.</span></li>
+              <li><kbd>MOUSE</kbd><span>Aim the torso; hold <b>Left Click</b> to fire. On touch, use the right stick.</span></li>
+              <li><kbd>SHIFT</kbd><span>Dash — brief invulnerability, 1.9s cooldown. Space is not dash, so you can mash it in the armory.</span></li>
+              <li><kbd>R</kbd><span>Reload. Empty magazines reload automatically.</span></li>
+              <li><kbd>P / ESC</kbd><span>Pause. <kbd>M</kbd> mutes audio.</span></li>
+            </ul>
+            <h3><i>02</i> THE HORDE</h3>
+            <ul class="manual-list compact">
+              <li><b class="c-green">WALKERS</b><span>Slow, numerous, dependable scrap.</span></li>
+              <li><b class="c-green">RUNNERS</b><span>Fast and fragile. Keep moving.</span></li>
+              <li><b class="c-green">SPITTERS</b><span>Toxic acid at range. Close the gap or strafe.</span></li>
+              <li><b class="c-amber">BRUTES</b><span>Armored sack of meat. Aim for center mass.</span></li>
+              <li><b class="c-red">ABOMINATION</b><span>Boss at waves 5 and 10. Enrages at half health.</span></li>
+            </ul>
+          </div>
+          <div class="manual-col">
+            <h3><i>03</i> EVOLVE</h3>
+            <p class="manual-p">Scrap isn't just currency — it's your upgrade path. When the EVOLVE meter is full, hit <kbd>E</kbd> or the EVOLVE button.</p>
+            <div class="evo-table">
+              <div><b>MK-I</b><span>SCRAPPER</span><em>Baseline frame · 100 HP</em></div>
+              <div><b>MK-II</b><span>REAVER</span><em>30 scrap · 150 HP · +25% damage · unlocks ARC LANCE</em></div>
+              <div><b>MK-III</b><span>TITAN</span><em>70 scrap · 230 HP · +55% damage · unlocks VIPER &amp; THUNDERHEAD</em></div>
+            </div>
+            <h3><i>04</i> FORGE WEAPONS</h3>
+            <p class="manual-p">Press <kbd>B</kbd> or tap <b>ARMORY</b> to pause and open the workbench. Choose a blueprint you can afford, then:</p>
+            <ol class="manual-steps">
+              <li><b>Fit every part</b> — press <kbd>SPACE</kbd> or click INSTALL, one piece at a time.</li>
+              <li><b>Torque every bolt</b> — after the frame is whole, click each bolt or press <kbd>SPACE</kbd> / <kbd>1–9</kbd> to tighten them one by one.</li>
+              <li><b>Equip &amp; deploy</b> — finished weapons auto-equip. Switch owned guns with <kbd>1–5</kbd>.</li>
+            </ol>
+            <div class="manual-note"><b>FIELD TIP</b> Evolution heals you to full and blasts nearby dead off their feet. Save scrap when your frame is cracked.</div>
+          </div>
+        </div>
+        <div class="modal-foot"><button class="btn btn-primary" data-close="manual" type="button">UNDERSTOOD <kbd>ESC</kbd></button></div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="modal hidden" role="dialog" aria-modal="true" aria-label="Paused">
+      <div class="modal-card pause-card">
+        <span class="eyebrow">FRAME OS // SUSPENDED</span>
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-lead">The dead are patient. Take a breath, operator.</p>
+        <div class="pause-stats" id="pause-stats"></div>
+        <div class="pause-actions">
+          <button id="btn-resume" type="button" class="btn btn-primary btn-lg">RESUME COMBAT <kbd>ESC</kbd></button>
+          <button id="btn-manual-pause" type="button" class="btn btn-dark btn-lg">FIELD MANUAL</button>
+          <button id="btn-sound-pause" type="button" class="btn btn-dark btn-lg"><span id="pause-sound-label">SOUND: ON</span></button>
+          <button id="btn-restart-pause" type="button" class="btn btn-danger btn-lg">ABANDON RUN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="modal-over" class="modal hidden" role="dialog" aria-modal="true" aria-label="Frame destroyed">
+      <div class="modal-card over-card">
+        <span class="eyebrow red">CRITICAL FAILURE // SIGNAL LOST</span>
+        <h2 class="modal-title red">FRAME <span>DESTROYED</span></h2>
+        <p class="modal-lead">Unit 09 is down. The yard belongs to the dead — for now. Scrap what's left and rebuild.</p>
+        <div class="result-grid" id="over-stats"></div>
+        <div class="over-actions">
+          <button id="btn-redeploy" type="button" class="btn btn-primary btn-xl">REBUILD &amp; REDEPLOY</button>
+          <button id="btn-title-over" type="button" class="btn btn-dark btn-lg">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY MODAL -->
+    <div id="modal-victory" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sector cleared">
+      <div class="modal-card victory-card">
+        <span class="eyebrow green">TRANSMISSION COMPLETE // YARD SECURED</span>
+        <h2 class="modal-title">SECTOR <span>CLEARED</span></h2>
+        <p class="modal-lead">Ten waves. Two abominations. One very stubborn machine. Quarantine Yard 04 is yours, Unit 09.</p>
+        <div class="result-grid" id="victory-stats"></div>
+        <div class="over-actions">
+          <button id="btn-endless" type="button" class="btn btn-primary btn-xl">CONTINUE ENDLESS</button>
+          <button id="btn-redeploy-victory" type="button" class="btn btn-dark btn-lg">NEW RUN</button>
+          <button id="btn-title-victory" type="button" class="btn btn-dark btn-lg">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
